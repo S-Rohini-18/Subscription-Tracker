@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+     <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Floating Background Elements -->
+    <div class="floating-elements">
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+    </div>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <div class="hero-section">
+            <!-- Logo -->
+            <div class="logo">
+                <i class="fas fa-receipt"></i>
+            </div>
+            
+            <!-- Title -->
+            <h1>Subscription tracker</h1>
+            
+            <!-- Tagline -->
+            <p class="tagline">
+                Track, manage, and optimize all your subscriptions in one place. 
+                Never miss a renewal date or overspend on forgotten subscriptions.
+            </p>
+            
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number">5,000+</span>
+                    <span class="stat-label">Active Users</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">1.2M+</span>
+                    <span class="stat-label">Saved Annually</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">50,000+</span>
+                    <span class="stat-label">Subscriptions Tracked</span>
+                </div>
+            </div>
+            
+            <!-- Login Button -->
+            <a href="login.html" class="btn-login">
+                <i class="fas fa-sign-in-alt"></i>
+                Get Started / Login
+            </a>
+        </div>
+        
+        <!-- Features Section -->
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <h3 class="feature-title">Smart Alerts</h3>
+                <p class="feature-description">
+                    Get timely reminders before subscription renewals. Never pay for services you don't use.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h3 class="feature-title">Visual Analytics</h3>
+                <p class="feature-description">
+                    Understand your spending patterns with beautiful charts and detailed insights.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="feature-title">Security First</h3>
+                <p class="feature-description">
+                    Advanced security features including unauthorized login detection and alerts.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-sync-alt"></i>
+                </div>
+                <h3 class="feature-title">Auto Renewal</h3>
+                <p class="feature-description">
+                    Track all your auto-renewing subscriptions in one dashboard. Cancel anytime.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>&copy; 2024 Itha - Subscription Tracker. All rights reserved.</p>
+            <p class="mt-2">Track smart. Save more.</p>
+        </div>
+    </div>
+
+    <script>
+        // Add some interactive animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effect to feature cards
+            const featureCards = document.querySelectorAll('.feature-card');
+            
+            featureCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-10px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+            
+            // Add animation to login button on load
+            const loginBtn = document.querySelector('.btn-login');
+            setTimeout(() => {
+                loginBtn.style.animation = 'pulse 2s infinite';
+            }, 1000);
+            
+            // Add CSS for pulse animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes pulse {
+                    0% { transform: scale(1); box-shadow: 0 10px 30px rgba(255, 65, 108, 0.4); }
+                    50% { transform: scale(1.05); box-shadow: 0 15px 40px rgba(255, 65, 108, 0.6); }
+                    100% { transform: scale(1); box-shadow: 0 10px 30px rgba(255, 65, 108, 0.4); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Animate stats counter
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const targetValue = parseInt(stat.textContent.replace(/[^0-9]/g, ''));
+                const prefix = stat.textContent.replace(/[0-9]/g, '').replace('+', '');
+                
+                let current = 0;
+                const increment = targetValue / 100;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= targetValue) {
+                        current = targetValue;
+                        clearInterval(timer);
+                    }
+                    stat.textContent = prefix + Math.floor(current).toLocaleString() + '+';
+                }, 20);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login/Registration Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <h2>Subscription Tracker</h2>
+                <p>Manage all your subscriptions in one place</p>
+            </div>
+
+            <div class="login-body">
+                <!-- Login Form -->
+                <div id="loginFormContainer">
+                    <div class="user-type-selector">
+                        <button class="user-type-btn active" type="button">User Login</button>
+                    </div>
+
+                    <!-- handled in login.php (root) -->
+                    <form id="loginForm" method="POST" action="db/login.php">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" name="username" id="loginUsername" placeholder="Username" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="password" class="form-control" name="password" id="loginPassword" placeholder="Password" required>
+                        </div>
+                        <button type="submit" class="btn btn-login" id="loginButton">Login</button>
+                    </form>
+
+                    <div class="form-toggle">
+                        Don't have an account? <a id="showRegister">Register here</a>
+                    </div>
+                </div>
+
+                <!-- Registration Form -->
+                <div id="registrationFormContainer" class="registration-form">
+                    <div class="user-type-selector">
+                        <button class="user-type-btn active" type="button">User Registration</button>
+                    </div>
+
+                    <!-- handled in register.php (root) -->
+                    <form id="registrationForm" method="POST" action="db/register.php">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" name="username" id="regUsername" placeholder="Choose Username" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="email" class="form-control" name="email" id="regEmail" placeholder="Email Address" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="password" class="form-control" name="password" id="regPassword" placeholder="Create Password" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="password" class="form-control" name="confirm_password" id="regConfirmPassword" placeholder="Confirm Password" required>
+                        </div>
+                        <button type="submit" class="btn btn-register" id="registerButton">Register</button>
+                    </form>
+
+                    <div class="form-toggle">
+                        Already have an account? <a id="showLogin">Login here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Minimal JS ONLY for toggling forms -->
+    <script>
+        const loginFormContainer = document.getElementById('loginFormContainer');
+        const registrationFormContainer = document.getElementById('registrationFormContainer');
+        const showRegister = document.getElementById('showRegister');
+        const showLogin = document.getElementById('showLogin');
+
+        showRegister.addEventListener('click', () => {
+            loginFormContainer.style.display = 'none';
+            registrationFormContainer.style.display = 'block';
+        });
+
+        showLogin.addEventListener('click', () => {
+            registrationFormContainer.style.display = 'none';
+            loginFormContainer.style.display = 'block';
+        });
+    </script>
+</body>
+</html>

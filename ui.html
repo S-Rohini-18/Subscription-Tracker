@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --success: #00b09b;
+            --danger: #ff416c;
+            --warning: #ff8c00;
+            --info: #00d2ff;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --sidebar-width: 250px;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        /* Login Page Styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        }
+        
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .login-header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+        }
+        
+        .login-body {
+            padding: 30px;
+        }
+        
+        .form-control {
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border: 1px solid #e1e5ee;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(106, 17, 203, 0.25);
+        }
+        
+        .btn-login {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            width: 100%;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.4);
+        }
+        
+        .btn-register {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 12px;
+            width: 100%;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-register:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        .user-type-selector {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e1e5ee;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .user-type-btn {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .user-type-btn.active {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+        }
+        
+        .form-toggle {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .form-toggle a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .registration-form {
+            display: none;
+        }
+        
+        /* Dashboard Styles */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+        
+        .sidebar-brand {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+        }
+        
+        .sidebar-menu li a:hover, .sidebar-menu li a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left: 4px solid white;
+        }
+        
+        .sidebar-menu li a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 25px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .notification-bell {
+            position: relative;
+            margin-right: 20px;
+            font-size: 1.2rem;
+            color: #555;
+            cursor: pointer;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(106, 17, 203, 0.3);
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card.primary {
+            border-left-color: var(--primary);
+            background: linear-gradient(135deg, #f5f7ff 0%, #e6eeff 100%);
+        }
+        
+        .stat-card.warning {
+            border-left-color: var(--warning);
+            background: linear-gradient(135deg, #fff9f0 0%, #fff0e0 100%);
+        }
+        
+        .stat-card.danger {
+            border-left-color: var(--danger);
+            background: linear-gradient(135deg, #fff5f7 0%, #ffeef1 100%);
+        }
+        
+        .stat-card.success {
+            border-left-color: var(--success);
+            background: linear-gradient(135deg, #f0fffc 0%, #e6fff8 100%);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-card.primary .stat-value {
+            color: var(--primary);
+        }
+        
+        .stat-card.warning .stat-value {
+            color: var(--warning);
+        }
+        
+        .stat-card.danger .stat-value {
+            color: var(--danger);
+        }
+        
+        .stat-card.success .stat-value {
+            color: var(--success);
+        }
+        
+        .stat-label {
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        /* User Dashboard Styles */
+        .subscription-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 5px solid;
+        }
+        
+        .subscription-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .platform-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-right: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .platform-1 { 
+            background: linear-gradient(135deg, #e50914 0%, #b81d24 100%); 
+            border-left-color: #e50914;
+        }
+        .platform-2 { 
+            background: linear-gradient(135deg, #1db954 0%, #1ed760 100%); 
+            border-left-color: #1db954;
+        }
+        .platform-3 { 
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%); 
+            border-left-color: #ff0000;
+        }
+        .platform-4 { 
+            background: linear-gradient(135deg, #00a8ff 0%, #0097e6 100%); 
+            border-left-color: #00a8ff;
+        }
+        .platform-5 { 
+            background: linear-gradient(135deg, #7289da 0%, #5b6eae 100%); 
+            border-left-color: #7289da;
+        }
+        
+        .subscription-info {
+            flex: 1;
+        }
+        
+        .subscription-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        
+        .subscription-plan {
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        .subscription-cost {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 20px;
+            color: var(--primary);
+        }
+        
+        .renewal-date {
+            background: #f0f4ff;
+            color: var(--primary);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .renewal-date.soon {
+            background: #ffeaea;
+            color: var(--danger);
+        }
+        
+        .security-alert {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Admin Dashboard Styles */
+        .user-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .user-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-avatar-large {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 3px 10px rgba(106, 17, 203, 0.3);
+        }
+        
+        .subscription-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        
+        .subscription-item:hover {
+            background: #e9ecef;
+        }
+        
+        .no-subscriptions {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+        
+        .btn-send-reminder {
+            background: linear-gradient(135deg, var(--warning) 0%, #ff9d00 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(255, 140, 0, 0.3);
+        }
+        
+        .btn-send-reminder:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 140, 0, 0.4);
+        }
+        
+        .user-stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .user-stat {
+            background: #f0f4ff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+        
+        .user-stat .value {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+        }
+        
+        .btn-add {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 5px 20px rgba(106, 17, 203, 0.4);
+            z-index: 99;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-add:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(106, 17, 203, 0.5);
+        }
+        
+        .notification-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 350px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            transition: right 0.3s;
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .notification-panel.active {
+            right: 0;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+        
+        .login-logo {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* Add Subscription Page Styles */
+        .add-subscription-page {
+            display: none;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .subscription-form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f4ff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.4);
+        }
+
+        /* Analytics Page Styles */
+        .analytics-page {
+            display: none;
+        }
+
+        .analytics-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-container {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .analytics-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .analytics-stat {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+
+        .analytics-stat:hover {
+            transform: translateY(-5px);
+        }
+
+        .analytics-stat .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: block;
+        }
+
+        .analytics-stat .label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Settings Page Styles */
+        .settings-page {
+            display: none;
+        }
+
+        .settings-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .profile-section {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 15px;
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(106, 17, 203, 0.3);
+        }
+
+        .edit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.4);
+        }
+
+        .settings-form {
+            display: none;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            flex: 1;
+            transition: all 0.3s;
+        }
+
+        .btn-cancel:hover {
+            background: #5a6268;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            flex: 1;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(106, 17, 203, 0.3);
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.4);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .user-profile {
+                margin-top: 15px;
+            }
+            
+            .notification-panel {
+                width: 100%;
+                right: -100%;
+            }
+
+            .subscription-form-container {
+                margin: 20px;
+                padding: 20px;
+            }
+
+            .analytics-container, .settings-container {
+                margin: 20px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Registration Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <h2>Subscription Tracker</h2>
+                <p>Manage all your subscriptions in one place</p>
+            </div>
+            <div class="login-body">
+                <!-- Login Form -->
+                <div id="loginFormContainer">
+                    <div class="user-type-selector">
+                        <button class="user-type-btn active" id="userLoginBtn">User Login</button>
+                        <button class="user-type-btn" id="adminLoginBtn">Admin Login</button>
+                    </div>
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="loginUsername" placeholder="Username" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="password" class="form-control" id="loginPassword" placeholder="Password" required>
+                        </div>
+                        <button type="submit" class="btn btn-login" id="loginButton">Login as User</button>
+                    </form>
+                    <div class="form-toggle">
+                        Don't have an account? <a id="showRegister">Register here</a>
+                    </div>
+                </div>
+
+                <!-- Registration Form -->
+                <div id="registrationFormContainer" class="registration-form">
+                    <div class="user-type-selector">
+                        <button class="user-type-btn active" id="userRegisterBtn">User Registration</button>
+                        <button class="user-type-btn" id="adminRegisterBtn">Admin Registration</button>
+                    </div>
+                    <form id="registrationForm">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="regUsername" placeholder="Choose Username" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="email" class="form-control" id="regEmail" placeholder="Email Address" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="password" class="form-control" id="regPassword" placeholder="Create Password" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="password" class="form-control" id="regConfirmPassword" placeholder="Confirm Password" required>
+                        </div>
+                        <button type="submit" class="btn btn-register" id="registerButton">Register as User</button>
+                    </form>
+                    <div class="form-toggle">
+                        Already have an account? <a id="showLogin">Login here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userDashboard" class="dashboard-container" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-brand">
+                <h3><i class="fas fa-receipt me-2"></i></h3>
+                <p class="small mb-0">Subscription Tracker</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active" data-page="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="#" data-page="subscriptions"><i class="fas fa-stream"></i> Subscriptions</a></li>
+                <li><a href="#" data-page="analytics"><i class="fas fa-chart-pie"></i> Analytics</a></li>
+                <li><a href="#" data-page="settings"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#" id="userLogoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div>
+                    <h2>Dashboard</h2>
+                    <p class="text-muted">Welcome back, <span id="userDisplayName">User</span>! Here's your subscription overview.</p>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="notification-bell" id="notificationBell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div>
+                            <div class="fw-bold" id="userNameDisplay">User</div>
+                            <div class="text-muted small">User Account</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Alert -->
+            <div class="security-alert" id="securityAlert" style="display: none;">
+                <div class="d-flex">
+                    <i class="fas fa-exclamation-triangle text-warning me-2 mt-1"></i>
+                    <div>
+                        <strong>Security Alert:</strong> Unauthorized login detected from <span id="alertDevice">Chrome on Windows</span> in <span id="alertLocation">New York, USA</span>. 
+                        If this wasn't you, please change your password immediately.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-cards">
+                <div class="stat-card primary">
+                    <div class="stat-label">Active Subscriptions</div>
+                    <div class="stat-value" id="userSubCount">0</div>
+                    <div class="text-success small"><i class="fas fa-arrow-up"></i> 2 from last month</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-label">Monthly Cost</div>
+                    <div class="stat-value" id="userMonthlyCost">$0.00</div>
+                    <div class="text-warning small"><i class="fas fa-arrow-up"></i> $5 from last month</div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-label">Renewals This Week</div>
+                    <div class="stat-value" id="userRenewalsCount">0</div>
+                    <div class="text-danger small">Check subscriptions</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-label">Annual Savings</div>
+                    <div class="stat-value" id="userAnnualSavings">$0</div>
+                    <div class="text-success small">From annual plans</div>
+                </div>
+            </div>
+
+            <!-- Active Subscriptions -->
+            <h4 class="mb-3">Active Subscriptions</h4>
+            <div id="userSubscriptionsList">
+                <!-- Subscriptions will be dynamically added here -->
+            </div>
+
+            <!-- Add Subscription Button -->
+            <button class="btn-add" id="addSubscriptionBtn">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+
+        <!-- Notification Panel -->
+        <div class="notification-panel" id="notificationPanel">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4>Notifications</h4>
+                <button class="btn btn-sm btn-outline-secondary" id="closeNotificationPanel">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="notificationList">
+                <!-- Notifications will be dynamically added here -->
+            </div>
+        </div>
+
+        <!-- Overlay -->
+        <div class="overlay" id="overlay"></div>
+    </div>
+
+    <!-- Add Subscription Page -->
+    <div id="addSubscriptionPage" class="dashboard-container add-subscription-page" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-brand">
+                <h3><i class="fas fa-receipt me-2"></i></h3>
+                <p class="small mb-0">Subscription Tracker</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="back-to-dashboard"><i class="fas fa-arrow-left"></i> Back to Dashboard</a></li>
+                <li><a href="#" data-page="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="#" class="active" data-page="subscriptions"><i class="fas fa-stream"></i> Subscriptions</a></li>
+                <li><a href="#" data-page="analytics"><i class="fas fa-chart-pie"></i> Analytics</a></li>
+                <li><a href="#" data-page="settings"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#" class="logout-from-add"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="page-header">
+                <button class="back-button back-to-dashboard">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div>
+                    <h2>Add New Subscription</h2>
+                    <p class="text-muted">Add a new subscription to track your expenses</p>
+                </div>
+            </div>
+
+            <div class="subscription-form-container">
+                <div class="form-section">
+                    <h3 class="form-section-title">Subscription Details</h3>
+                    
+                    <form id="addSubscriptionForm">
+                        <div class="form-group">
+                            <label class="form-label" for="platformName">Platform Name</label>
+                            <input type="text" class="form-control" id="platformName" required placeholder="Enter platform name (e.g., Netflix, Spotify)">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="monthDuration">Month Duration</label>
+                            <select class="form-control" id="monthDuration" required>
+                                <option value="">Select duration</option>
+                                <option value="1">1 Month</option>
+                                <option value="3">3 Months</option>
+                                <option value="6">6 Months</option>
+                                <option value="12">12 Months</option>
+                                <option value="24">24 Months</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="renewalDate">Date of Renewal</label>
+                            <input type="date" class="form-control" id="renewalDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="planName">Plan Name (Optional)</label>
+                            <input type="text" class="form-control" id="planName" placeholder="Enter plan name (e.g., Premium, Basic)">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="subscriptionCost">Monthly Cost ($)</label>
+                            <input type="number" class="form-control" id="subscriptionCost" step="0.01" min="0" placeholder="0.00">
+                        </div>
+
+                        <button type="submit" class="btn btn-submit">
+                            <i class="fas fa-plus me-2"></i> Add Subscription
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Page -->
+    <div id="analyticsPage" class="dashboard-container analytics-page" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-brand">
+                <h3><i class="fas fa-receipt me-2"></i></h3>
+                <p class="small mb-0">Subscription Tracker</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" data-page="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="#" data-page="subscriptions"><i class="fas fa-stream"></i> Subscriptions</a></li>
+                <li><a href="#" class="active" data-page="analytics"><i class="fas fa-chart-pie"></i> Analytics</a></li>
+                <li><a href="#" data-page="settings"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#" class="logout-from-analytics"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div>
+                    <h2>Analytics</h2>
+                    <p class="text-muted">Detailed insights about your subscriptions</p>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar" id="analyticsUserAvatar">U</div>
+                    <div>
+                        <div class="fw-bold" id="analyticsUserName">User</div>
+                        <div class="text-muted small">User Account</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-container">
+                <div class="analytics-stats">
+                    <div class="analytics-stat">
+                        <span class="value" id="analyticsTotalSubs">0</span>
+                        <span class="label">Total Subscriptions</span>
+                    </div>
+                    <div class="analytics-stat">
+                        <span class="value" id="analyticsMonthlyCost">$0</span>
+                        <span class="label">Monthly Cost</span>
+                    </div>
+                    <div class="analytics-stat">
+                        <span class="value" id="analyticsYearlyCost">$0</span>
+                        <span class="label">Yearly Cost</span>
+                    </div>
+                    <div class="analytics-stat">
+                        <span class="value" id="analyticsAvgCost">$0</span>
+                        <span class="label">Avg. per Subscription</span>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h4>Subscription Distribution</h4>
+                    <div id="platformsList">
+                        <!-- Platforms will be listed here -->
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h4>Cost Analysis</h4>
+                    <p>Your subscription expenses are distributed across different platforms. Consider optimizing your subscriptions by:</p>
+                    <ul>
+                        <li>Reviewing rarely used services</li>
+                        <li>Switching to annual plans for savings</li>
+                        <li>Sharing family plans when possible</li>
+                        <li>Setting renewal reminders</li>
+                    </ul>
+                </div>
+
+                <div class="chart-container">
+                    <h4>Renewal Schedule</h4>
+                    <div id="renewalSchedule">
+                        <!-- Renewal schedule will be listed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Page -->
+    <div id="settingsPage" class="dashboard-container settings-page" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-brand">
+                <h3><i class="fas fa-receipt me-2"></i></h3>
+                <p class="small mb-0">Subscription Tracker</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" data-page="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="#" data-page="subscriptions"><i class="fas fa-stream"></i> Subscriptions</a></li>
+                <li><a href="#" data-page="analytics"><i class="fas fa-chart-pie"></i> Analytics</a></li>
+                <li><a href="#" class="active" data-page="settings"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#" class="logout-from-settings"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div>
+                    <h2>Settings</h2>
+                    <p class="text-muted">Manage your account and preferences</p>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar" id="settingsUserAvatar">U</div>
+                    <div>
+                        <div class="fw-bold" id="settingsUserName">User</div>
+                        <div class="text-muted small">User Account</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-container">
+                <div class="profile-section">
+                    <div class="profile-avatar" id="profileAvatar">U</div>
+                    <h4 id="profileName">User Name</h4>
+                    <p class="text-muted" id="profileEmail">user@email.com</p>
+                    <button class="edit-btn" id="editProfileBtn">Edit Profile</button>
+                </div>
+
+                <div id="profileInfo">
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <p id="infoUsername" class="form-control-plaintext">username</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <p id="infoEmail" class="form-control-plaintext">email@example.com</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Member Since</label>
+                        <p id="infoMemberSince" class="form-control-plaintext">January 2024</p>
+                    </div>
+                </div>
+
+                <form id="settingsForm" class="settings-form">
+                    <div class="form-group">
+                        <label class="form-label" for="editUsername">Username</label>
+                        <input type="text" class="form-control" id="editUsername">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="editEmail">Email</label>
+                        <input type="email" class="form-control" id="editEmail">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="editPassword">New Password</label>
+                        <input type="password" class="form-control" id="editPassword" placeholder="Leave blank to keep current">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-cancel" id="cancelEdit">Cancel</button>
+                        <button type="submit" class="btn btn-save">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="dashboard-container" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-brand">
+                <h3><i class="fas fa-receipt me-2"></i></h3>
+                <small class="text-light">Admin Panel</small>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active"><i class="fas fa-users"></i> User Management</a></li>
+                <li><a href="#"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+                <li><a href="#"><i class="fas fa-bell"></i> Notifications</a></li>
+                <li><a href="#"><i class="fas fa-cog"></i> System Settings</a></li>
+                <li><a href="#" id="adminLogoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div>
+                    <h2>User Management</h2>
+                    <p class="text-muted">Manage all registered users and their subscriptions</p>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar">AD</div>
+                    <div>
+                        <div class="fw-bold">Admin User</div>
+                        <div class="text-muted small">Administrator</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-cards">
+                <div class="stat-card primary">
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value" id="totalUsers">0</div>
+                    <div class="text-success small"><i class="fas fa-arrow-up"></i> 2 new this month</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-label">Active Subscriptions</div>
+                    <div class="stat-value" id="totalSubscriptions">0</div>
+                    <div class="text-warning small">Across all users</div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-label">Renewals This Week</div>
+                    <div class="stat-value" id="totalRenewals">0</div>
+                    <div class="text-danger small">Need attention</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-label">Total Monthly Revenue</div>
+                    <div class="stat-value" id="totalRevenue">$0.00</div>
+                    <div class="text-success small">From all subscriptions</div>
+                </div>
+            </div>
+
+            <!-- Search Box -->
+            <div class="search-box">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="userSearch" placeholder="Search users by name or email...">
+                    <button class="btn btn-outline-primary" type="button">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Users List -->
+            <h4 class="mb-3">Registered Users & Subscriptions</h4>
+            <div id="usersListContainer">
+                <!-- Users will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Data Storage (In real app, this would be a database)
+        const users = JSON.parse(localStorage.getItem('itha_users')) || [];
+        const subscriptions = JSON.parse(localStorage.getItem('itha_subscriptions')) || [];
+        const adminAccounts = JSON.parse(localStorage.getItem('itha_admins')) || [
+            { username: 'admin', password: 'admin123', email: 'admin@itha.com' }
+        ];
+
+        // Sample data for demo
+        if (users.length === 0) {
+            users.push(
+                { 
+                    username: 'johndoe', 
+                    password: 'password123', 
+                    email: 'john.doe@email.com',
+                    displayName: 'John Doe',
+                    registeredDate: '2024-01-15'
+                },
+                { 
+                    username: 'sarahj', 
+                    password: 'password123', 
+                    email: 'sarah.j@email.com',
+                    displayName: 'Sarah Johnson', 
+                    registeredDate: '2024-02-02'
+                }
+            );
+            localStorage.setItem('itha_users', JSON.stringify(users));
+        }
+
+        if (subscriptions.length === 0) {
+            subscriptions.push(
+                { userId: 'johndoe', platform: 'Netflix', plan: 'Premium Plan', cost: 15.99, renewalDate: '2024-04-10' },
+                { userId: 'johndoe', platform: 'Spotify', plan: 'Family Plan', cost: 14.99, renewalDate: '2024-04-12' },
+                { userId: 'johndoe', platform: 'YouTube Premium', plan: 'Individual Plan', cost: 11.99, renewalDate: '2024-04-20' },
+                { userId: 'sarahj', platform: 'Adobe Creative Cloud', plan: 'All Apps', cost: 52.99, renewalDate: '2024-04-25' },
+                { userId: 'sarahj', platform: 'Apple One', plan: 'Premier Plan', cost: 29.95, renewalDate: '2024-04-08' }
+            );
+            localStorage.setItem('itha_subscriptions', JSON.stringify(subscriptions));
+        }
+
+        // DOM Elements
+        const loginPage = document.getElementById('loginPage');
+        const userDashboard = document.getElementById('userDashboard');
+        const adminDashboard = document.getElementById('adminDashboard');
+        const addSubscriptionPage = document.getElementById('addSubscriptionPage');
+        const analyticsPage = document.getElementById('analyticsPage');
+        const settingsPage = document.getElementById('settingsPage');
+        
+        // Login Form Elements
+        const loginFormContainer = document.getElementById('loginFormContainer');
+        const registrationFormContainer = document.getElementById('registrationFormContainer');
+        const showRegister = document.getElementById('showRegister');
+        const showLogin = document.getElementById('showLogin');
+        const userLoginBtn = document.getElementById('userLoginBtn');
+        const adminLoginBtn = document.getElementById('adminLoginBtn');
+        const userRegisterBtn = document.getElementById('userRegisterBtn');
+        const adminRegisterBtn = document.getElementById('adminRegisterBtn');
+        const loginForm = document.getElementById('loginForm');
+        const registrationForm = document.getElementById('registrationForm');
+        const loginButton = document.getElementById('loginButton');
+        const registerButton = document.getElementById('registerButton');
+
+        // Add Subscription Form
+        const addSubscriptionForm = document.getElementById('addSubscriptionForm');
+
+        // Settings Elements
+        const editProfileBtn = document.getElementById('editProfileBtn');
+        const profileInfo = document.getElementById('profileInfo');
+        const settingsForm = document.getElementById('settingsForm');
+        const cancelEdit = document.getElementById('cancelEdit');
+
+        // Current User
+        let currentUser = null;
+
+        // Event Listeners for Form Toggle
+        showRegister.addEventListener('click', () => {
+            loginFormContainer.style.display = 'none';
+            registrationFormContainer.style.display = 'block';
+        });
+
+        showLogin.addEventListener('click', () => {
+            registrationFormContainer.style.display = 'none';
+            loginFormContainer.style.display = 'block';
+        });
+
+        // User/Admin Type Selectors
+        userLoginBtn.addEventListener('click', () => {
+            userLoginBtn.classList.add('active');
+            adminLoginBtn.classList.remove('active');
+            loginButton.textContent = 'Login as User';
+        });
+
+        adminLoginBtn.addEventListener('click', () => {
+            adminLoginBtn.classList.add('active');
+            userLoginBtn.classList.remove('active');
+            loginButton.textContent = 'Login as Admin';
+        });
+
+        userRegisterBtn.addEventListener('click', () => {
+            userRegisterBtn.classList.add('active');
+            adminRegisterBtn.classList.remove('active');
+            registerButton.textContent = 'Register as User';
+        });
+
+        adminRegisterBtn.addEventListener('click', () => {
+            adminRegisterBtn.classList.add('active');
+            userRegisterBtn.classList.remove('active');
+            registerButton.textContent = 'Register as Admin';
+        });
+
+        // Registration Form Handler
+        registrationForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+            
+            const isAdmin = adminRegisterBtn.classList.contains('active');
+            
+            if (isAdmin) {
+                // Admin registration
+                const existingAdmin = adminAccounts.find(admin => admin.username === username);
+                if (existingAdmin) {
+                    alert('Admin username already exists!');
+                    return;
+                }
+                
+                adminAccounts.push({ username, password, email });
+                localStorage.setItem('itha_admins', JSON.stringify(adminAccounts));
+                alert('Admin account created successfully! Please login.');
+            } else {
+                // User registration
+                const existingUser = users.find(user => user.username === username);
+                if (existingUser) {
+                    alert('Username already exists!');
+                    return;
+                }
+                
+                const newUser = {
+                    username,
+                    password,
+                    email,
+                    displayName: username.charAt(0).toUpperCase() + username.slice(1),
+                    registeredDate: new Date().toISOString().split('T')[0]
+                };
+                
+                users.push(newUser);
+                localStorage.setItem('itha_users', JSON.stringify(users));
+                alert('User account created successfully! Please login.');
+            }
+            
+            registrationForm.reset();
+            registrationFormContainer.style.display = 'none';
+            loginFormContainer.style.display = 'block';
+        });
+
+        // Login Form Handler
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const isAdmin = adminLoginBtn.classList.contains('active');
+            
+            if (isAdmin) {
+                // Admin login
+                const admin = adminAccounts.find(a => a.username === username && a.password === password);
+                if (admin) {
+                    loginPage.style.display = 'none';
+                    adminDashboard.style.display = 'flex';
+                    loadAdminDashboard();
+                } else {
+                    alert('Invalid admin credentials!');
+                }
+            } else {
+                // User login
+                const user = users.find(u => u.username === username && u.password === password);
+                if (user) {
+                    currentUser = user;
+                    loginPage.style.display = 'none';
+                    userDashboard.style.display = 'flex';
+                    loadUserDashboard(user);
+                } else {
+                    alert('Invalid user credentials! Please register first.');
+                }
+            }
+        });
+
+        // Sidebar Navigation
+        document.addEventListener('click', function(e) {
+            if (e.target.matches('[data-page]') || e.target.closest('[data-page]')) {
+                const target = e.target.matches('[data-page]') ? e.target : e.target.closest('[data-page]');
+                const page = target.getAttribute('data-page');
+                
+                // Hide all pages
+                userDashboard.style.display = 'none';
+                addSubscriptionPage.style.display = 'none';
+                analyticsPage.style.display = 'none';
+                settingsPage.style.display = 'none';
+                
+                // Show selected page
+                switch(page) {
+                    case 'dashboard':
+                        userDashboard.style.display = 'flex';
+                        loadUserDashboard(currentUser);
+                        break;
+                    case 'subscriptions':
+                        addSubscriptionPage.style.display = 'flex';
+                        // Set minimum date to today
+                        const today = new Date().toISOString().split('T')[0];
+                        document.getElementById('renewalDate').min = today;
+                        // Clear form
+                        addSubscriptionForm.reset();
+                        break;
+                    case 'analytics':
+                        analyticsPage.style.display = 'flex';
+                        loadAnalyticsPage(currentUser);
+                        break;
+                    case 'settings':
+                        settingsPage.style.display = 'flex';
+                        loadSettingsPage(currentUser);
+                        break;
+                }
+                
+                // Update active state in sidebar
+                document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                    link.classList.remove('active');
+                });
+                target.classList.add('active');
+            }
+        });
+
+        // Add Subscription Button Handler
+        document.getElementById('addSubscriptionBtn').addEventListener('click', () => {
+            userDashboard.style.display = 'none';
+            addSubscriptionPage.style.display = 'flex';
+            
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('renewalDate').min = today;
+            
+            // Clear form
+            addSubscriptionForm.reset();
+        });
+
+        // Back to Dashboard from Add Subscription Page
+        document.querySelectorAll('.back-to-dashboard').forEach(button => {
+            button.addEventListener('click', () => {
+                addSubscriptionPage.style.display = 'none';
+                userDashboard.style.display = 'flex';
+            });
+        });
+
+        // Logout from Add Subscription Page
+        document.querySelector('.logout-from-add').addEventListener('click', () => {
+            addSubscriptionPage.style.display = 'none';
+            loginPage.style.display = 'flex';
+            loginForm.reset();
+        });
+
+        // Logout from Analytics Page
+        document.querySelector('.logout-from-analytics').addEventListener('click', () => {
+            analyticsPage.style.display = 'none';
+            loginPage.style.display = 'flex';
+            loginForm.reset();
+        });
+
+        // Logout from Settings Page
+        document.querySelector('.logout-from-settings').addEventListener('click', () => {
+            settingsPage.style.display = 'none';
+            loginPage.style.display = 'flex';
+            loginForm.reset();
+        });
+
+        // Add Subscription Form Handler
+        addSubscriptionForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const platformName = document.getElementById('platformName').value;
+            const monthDuration = document.getElementById('monthDuration').value;
+            const renewalDate = document.getElementById('renewalDate').value;
+            const planName = document.getElementById('planName').value;
+            const subscriptionCost = document.getElementById('subscriptionCost').value;
+            
+            if (!platformName || !monthDuration || !renewalDate) {
+                alert('Please fill in all required fields!');
+                return;
+            }
+            
+            // Get current logged in user
+            const currentUsername = currentUser.username;
+            
+            // Create new subscription
+            const newSubscription = {
+                userId: currentUsername,
+                platform: platformName,
+                plan: planName || 'Basic Plan',
+                cost: parseFloat(subscriptionCost) || 0,
+                renewalDate: renewalDate,
+                monthDuration: parseInt(monthDuration),
+                addedDate: new Date().toISOString().split('T')[0]
+            };
+            
+            // Add to subscriptions array
+            subscriptions.push(newSubscription);
+            localStorage.setItem('itha_subscriptions', JSON.stringify(subscriptions));
+            
+            // Show success message
+            alert('Subscription added successfully!');
+            
+            // Go back to dashboard and reload
+            addSubscriptionPage.style.display = 'none';
+            userDashboard.style.display = 'flex';
+            
+            if (currentUser) {
+                loadUserDashboard(currentUser);
+            }
+        });
+
+        // Settings Edit Profile
+        editProfileBtn.addEventListener('click', () => {
+            profileInfo.style.display = 'none';
+            settingsForm.style.display = 'block';
+            
+            // Populate form with current data
+            document.getElementById('editUsername').value = currentUser.username;
+            document.getElementById('editEmail').value = currentUser.email;
+        });
+
+        cancelEdit.addEventListener('click', () => {
+            settingsForm.style.display = 'none';
+            profileInfo.style.display = 'block';
+        });
+
+        settingsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newUsername = document.getElementById('editUsername').value;
+            const newEmail = document.getElementById('editEmail').value;
+            const newPassword = document.getElementById('editPassword').value;
+            
+            // Update user data
+            currentUser.username = newUsername;
+            currentUser.email = newEmail;
+            if (newPassword) {
+                currentUser.password = newPassword;
+            }
+            currentUser.displayName = newUsername.charAt(0).toUpperCase() + newUsername.slice(1);
+            
+            // Update in users array
+            const userIndex = users.findIndex(u => u.username === currentUser.username);
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser;
+                localStorage.setItem('itha_users', JSON.stringify(users));
+            }
+            
+            // Update subscriptions user ID if username changed
+            if (newUsername !== currentUser.username) {
+                subscriptions.forEach(sub => {
+                    if (sub.userId === currentUser.username) {
+                        sub.userId = newUsername;
+                    }
+                });
+                localStorage.setItem('itha_subscriptions', JSON.stringify(subscriptions));
+            }
+            
+            alert('Profile updated successfully!');
+            settingsForm.style.display = 'none';
+            profileInfo.style.display = 'block';
+            loadSettingsPage(currentUser);
+        });
+
+        // Load User Dashboard
+        function loadUserDashboard(user) {
+            document.getElementById('userDisplayName').textContent = user.displayName;
+            document.getElementById('userNameDisplay').textContent = user.displayName;
+            document.getElementById('userAvatar').textContent = user.displayName.charAt(0).toUpperCase();
+            
+            const userSubs = subscriptions.filter(sub => sub.userId === user.username);
+            document.getElementById('userSubCount').textContent = userSubs.length;
+            
+            const monthlyCost = userSubs.reduce((total, sub) => total + sub.cost, 0);
+            document.getElementById('userMonthlyCost').textContent = `$${monthlyCost.toFixed(2)}`;
+            
+            const renewalsThisWeek = userSubs.filter(sub => {
+                const renewalDate = new Date(sub.renewalDate);
+                const today = new Date();
+                const daysDiff = (renewalDate - today) / (1000 * 60 * 60 * 24);
+                return daysDiff <= 7 && daysDiff >= 0;
+            }).length;
+            document.getElementById('userRenewalsCount').textContent = renewalsThisWeek;
+            
+            // Load subscriptions list
+            const subscriptionsList = document.getElementById('userSubscriptionsList');
+            subscriptionsList.innerHTML = '';
+            
+            if (userSubs.length === 0) {
+                subscriptionsList.innerHTML = `
+                    <div class="no-subscriptions">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <p>No active subscriptions</p>
+                        <p class="text-muted">Click the + button to add your first subscription</p>
+                    </div>
+                `;
+            } else {
+                userSubs.forEach(sub => {
+                    const daysToRenewal = Math.ceil((new Date(sub.renewalDate) - new Date()) / (1000 * 60 * 60 * 24));
+                    const isSoon = daysToRenewal <= 7;
+                    
+                    const subscriptionCard = document.createElement('div');
+                    subscriptionCard.className = 'subscription-card';
+                    subscriptionCard.innerHTML = `
+                        <div class="d-flex align-items-center">
+                            <div class="platform-icon platform-${Math.floor(Math.random() * 5) + 1}">
+                                <i class="fab fa-${sub.platform.toLowerCase().includes('netflix') ? 'netflix' : 
+                                                sub.platform.toLowerCase().includes('spotify') ? 'spotify' :
+                                                sub.platform.toLowerCase().includes('youtube') ? 'youtube' :
+                                                sub.platform.toLowerCase().includes('adobe') ? 'adobe' :
+                                                sub.platform.toLowerCase().includes('apple') ? 'apple' : 'discord'}"></i>
+                            </div>
+                            <div class="subscription-info">
+                                <div class="subscription-name">${sub.platform}</div>
+                                <div class="subscription-plan">${sub.plan}</div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="subscription-cost">$${sub.cost.toFixed(2)}</div>
+                            <div class="renewal-date ${isSoon ? 'soon' : ''}">
+                                Renews in ${daysToRenewal} days
+                            </div>
+                        </div>
+                    `;
+                    subscriptionsList.appendChild(subscriptionCard);
+                });
+            }
+            
+            // Show security alert randomly for demo
+            if (Math.random() > 0.5) {
+                document.getElementById('securityAlert').style.display = 'block';
+            }
+        }
+
+        // Load Analytics Page
+        function loadAnalyticsPage(user) {
+            document.getElementById('analyticsUserName').textContent = user.displayName;
+            document.getElementById('analyticsUserAvatar').textContent = user.displayName.charAt(0).toUpperCase();
+            
+            const userSubs = subscriptions.filter(sub => sub.userId === user.username);
+            const monthlyCost = userSubs.reduce((total, sub) => total + sub.cost, 0);
+            const yearlyCost = monthlyCost * 12;
+            const avgCost = userSubs.length > 0 ? monthlyCost / userSubs.length : 0;
+            
+            document.getElementById('analyticsTotalSubs').textContent = userSubs.length;
+            document.getElementById('analyticsMonthlyCost').textContent = `$${monthlyCost.toFixed(2)}`;
+            document.getElementById('analyticsYearlyCost').textContent = `$${yearlyCost.toFixed(2)}`;
+            document.getElementById('analyticsAvgCost').textContent = `$${avgCost.toFixed(2)}`;
+            
+            // Load platforms list
+            const platformsList = document.getElementById('platformsList');
+            platformsList.innerHTML = '';
+            
+            if (userSubs.length === 0) {
+                platformsList.innerHTML = '<p class="text-muted">No subscriptions to analyze</p>';
+            } else {
+                const platformGroups = {};
+                userSubs.forEach(sub => {
+                    if (!platformGroups[sub.platform]) {
+                        platformGroups[sub.platform] = 0;
+                    }
+                    platformGroups[sub.platform] += sub.cost;
+                });
+                
+                Object.keys(platformGroups).forEach(platform => {
+                    const platformItem = document.createElement('div');
+                    platformItem.className = 'subscription-item';
+                    platformItem.innerHTML = `
+                        <div class="d-flex align-items-center">
+                            <div class="platform-icon platform-${Math.floor(Math.random() * 5) + 1}">
+                                <i class="fab fa-${platform.toLowerCase().includes('netflix') ? 'netflix' : 
+                                                platform.toLowerCase().includes('spotify') ? 'spotify' :
+                                                platform.toLowerCase().includes('youtube') ? 'youtube' :
+                                                platform.toLowerCase().includes('adobe') ? 'adobe' :
+                                                platform.toLowerCase().includes('apple') ? 'apple' : 'discord'}"></i>
+                            </div>
+                            <div class="subscription-info">
+                                <div class="subscription-name">${platform}</div>
+                            </div>
+                        </div>
+                        <div class="subscription-cost">$${platformGroups[platform].toFixed(2)}/month</div>
+                    `;
+                    platformsList.appendChild(platformItem);
+                });
+            }
+            
+            // Load renewal schedule
+            const renewalSchedule = document.getElementById('renewalSchedule');
+            renewalSchedule.innerHTML = '';
+            
+            const upcomingRenewals = userSubs
+                .filter(sub => {
+                    const renewalDate = new Date(sub.renewalDate);
+                    return renewalDate >= new Date();
+                })
+                .sort((a, b) => new Date(a.renewalDate) - new Date(b.renewalDate))
+                .slice(0, 5);
+            
+            if (upcomingRenewals.length === 0) {
+                renewalSchedule.innerHTML = '<p class="text-muted">No upcoming renewals</p>';
+            } else {
+                upcomingRenewals.forEach(sub => {
+                    const renewalDate = new Date(sub.renewalDate);
+                    const daysToRenewal = Math.ceil((renewalDate - new Date()) / (1000 * 60 * 60 * 24));
+                    
+                    const renewalItem = document.createElement('div');
+                    renewalItem.className = 'subscription-item';
+                    renewalItem.innerHTML = `
+                        <div class="subscription-info">
+                            <div class="subscription-name">${sub.platform}</div>
+                            <div class="subscription-plan">${sub.plan}</div>
+                        </div>
+                        <div class="renewal-date ${daysToRenewal <= 7 ? 'soon' : ''}">
+                            ${daysToRenewal} days
+                        </div>
+                    `;
+                    renewalSchedule.appendChild(renewalItem);
+                });
+            }
+        }
+
+        // Load Settings Page
+        function loadSettingsPage(user) {
+            document.getElementById('settingsUserName').textContent = user.displayName;
+            document.getElementById('settingsUserAvatar').textContent = user.displayName.charAt(0).toUpperCase();
+            document.getElementById('profileName').textContent = user.displayName;
+            document.getElementById('profileEmail').textContent = user.email;
+            document.getElementById('profileAvatar').textContent = user.displayName.charAt(0).toUpperCase();
+            document.getElementById('infoUsername').textContent = user.username;
+            document.getElementById('infoEmail').textContent = user.email;
+            document.getElementById('infoMemberSince').textContent = new Date(user.registeredDate).toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long' 
+            });
+        }
+
+        // Load Admin Dashboard
+        function loadAdminDashboard() {
+            document.getElementById('totalUsers').textContent = users.length;
+            
+            const allSubscriptions = subscriptions;
+            document.getElementById('totalSubscriptions').textContent = allSubscriptions.length;
+            
+            const renewalsThisWeek = allSubscriptions.filter(sub => {
+                const renewalDate = new Date(sub.renewalDate);
+                const today = new Date();
+                const daysDiff = (renewalDate - today) / (1000 * 60 * 60 * 24);
+                return daysDiff <= 7 && daysDiff >= 0;
+            }).length;
+            document.getElementById('totalRenewals').textContent = renewalsThisWeek;
+            
+            const totalRevenue = allSubscriptions.reduce((total, sub) => total + sub.cost, 0);
+            document.getElementById('totalRevenue').textContent = `$${totalRevenue.toFixed(2)}`;
+            
+            // Load users list
+            const usersListContainer = document.getElementById('usersListContainer');
+            usersListContainer.innerHTML = '';
+            
+            users.forEach(user => {
+                const userSubs = subscriptions.filter(sub => sub.userId === user.username);
+                const monthlyCost = userSubs.reduce((total, sub) => total + sub.cost, 0);
+                const renewalsDue = userSubs.filter(sub => {
+                    const renewalDate = new Date(sub.renewalDate);
+                    const today = new Date();
+                    const daysDiff = (renewalDate - today) / (1000 * 60 * 60 * 24);
+                    return daysDiff <= 7 && daysDiff >= 0;
+                }).length;
+                
+                const userCard = document.createElement('div');
+                userCard.className = 'user-card';
+                userCard.innerHTML = `
+                    <div class="user-header">
+                        <div class="user-info">
+                            <div class="user-avatar-large">${user.displayName.charAt(0).toUpperCase()}</div>
+                            <div>
+                                <h5 class="mb-1">${user.displayName}</h5>
+                                <p class="text-muted mb-0">${user.email} • Registered: ${user.registeredDate}</p>
+                            </div>
+                        </div>
+                        <button class="btn-send-reminder ${userSubs.length === 0 ? 'disabled' : ''}" 
+                                ${userSubs.length === 0 ? 'disabled' : ''}>
+                            <i class="fas fa-bell me-1"></i> 
+                            ${userSubs.length === 0 ? 'No Subscriptions' : 'Send Reminder'}
+                        </button>
+                    </div>
+                    
+                    <div class="user-stats">
+                        <div class="user-stat">
+                            Subscriptions: <span class="value">${userSubs.length}</span>
+                        </div>
+                        <div class="user-stat">
+                            Monthly Cost: <span class="value">$${monthlyCost.toFixed(2)}</span>
+                        </div>
+                        <div class="user-stat">
+                            Renewals Due: <span class="value">${renewalsDue}</span>
+                        </div>
+                    </div>
+                    
+                    ${userSubs.length > 0 ? `
+                    <h6 class="mt-3 mb-2">Active Subscriptions:</h6>
+                    ${userSubs.map(sub => {
+                        const daysToRenewal = Math.ceil((new Date(sub.renewalDate) - new Date()) / (1000 * 60 * 60 * 24));
+                        const isSoon = daysToRenewal <= 7;
+                        return `
+                        <div class="subscription-item">
+                            <div class="d-flex align-items-center">
+                                <div class="platform-icon platform-${Math.floor(Math.random() * 5) + 1}">
+                                    <i class="fab fa-${sub.platform.toLowerCase().includes('netflix') ? 'netflix' : 
+                                                    sub.platform.toLowerCase().includes('spotify') ? 'spotify' :
+                                                    sub.platform.toLowerCase().includes('youtube') ? 'youtube' :
+                                                    sub.platform.toLowerCase().includes('adobe') ? 'adobe' :
+                                                    sub.platform.toLowerCase().includes('apple') ? 'apple' : 'discord'}"></i>
+                                </div>
+                                <div class="subscription-info">
+                                    <div class="subscription-name">${sub.platform}</div>
+                                    <div class="subscription-plan">${sub.plan}</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <div class="subscription-cost">$${sub.cost.toFixed(2)}</div>
+                                <div class="renewal-date ${isSoon ? 'soon' : ''}">
+                                    Renews in ${daysToRenewal} days
+                                </div>
+                            </div>
+                        </div>
+                        `;
+                    }).join('')}
+                    ` : `
+                    <div class="no-subscriptions">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <p>No active subscriptions</p>
+                    </div>
+                    `}
+                `;
+                usersListContainer.appendChild(userCard);
+            });
+        }
+
+        // Logout Handlers
+        document.getElementById('userLogoutBtn').addEventListener('click', () => {
+            userDashboard.style.display = 'none';
+            loginPage.style.display = 'flex';
+            loginForm.reset();
+        });
+
+        document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+            adminDashboard.style.display = 'none';
+            loginPage.style.display = 'flex';
+            loginForm.reset();
+        });
+
+        // Notification Panel
+        document.getElementById('notificationBell').addEventListener('click', () => {
+            document.getElementById('notificationPanel').classList.add('active');
+            document.getElementById('overlay').classList.add('active');
+        });
+
+        document.getElementById('closeNotificationPanel').addEventListener('click', () => {
+            document.getElementById('notificationPanel').classList.remove('active');
+            document.getElementById('overlay').classList.remove('active');
+        });
+
+        document.getElementById('overlay').addEventListener('click', () => {
+            document.getElementById('notificationPanel').classList.remove('active');
+            document.getElementById('overlay').classList.remove('active');
+        });
+
+        // Send Reminder Buttons
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('btn-send-reminder') && !e.target.disabled) {
+                const userName = e.target.closest('.user-card').querySelector('h5').textContent;
+                alert(`Renewal reminder sent to ${userName}`);
+            }
+        });
+    </script>
+</body>
+</html>

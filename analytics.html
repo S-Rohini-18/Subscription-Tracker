@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - Subscription Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --success: #00b09b;
+            --danger: #ff416c;
+            --warning: #ff8c00;
+            --info: #00d2ff;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --sidebar-width: 250px;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+        
+        .sidebar-brand {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+        }
+        
+        .sidebar-menu li a:hover, .sidebar-menu li a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left: 4px solid white;
+        }
+        
+        .sidebar-menu li a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(106, 17, 203, 0.3);
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card.primary { border-left-color: var(--primary); }
+        .stat-card.success { border-left-color: var(--success); }
+        .stat-card.warning { border-left-color: var(--warning); }
+        .stat-card.danger { border-left-color: var(--danger); }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+        
+        .stat-card.primary .stat-value { color: var(--primary); }
+        .stat-card.success .stat-value { color: var(--success); }
+        .stat-card.warning .stat-value { color: var(--warning); }
+        .stat-card.danger .stat-value { color: var(--danger); }
+        
+        .stat-label {
+            color: #777;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-change {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .change-up { background: rgba(0, 176, 155, 0.1); color: var(--success); }
+        .change-down { background: rgba(255, 65, 108, 0.1); color: var(--danger); }
+        
+        /* Graph Sections */
+        .graph-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .section-subtitle {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        /* Chart Containers */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+        
+        /* Platform List */
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .platform-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .platform-item:hover {
+            background: #e9ecef;
+            transform: translateY(-3px);
+        }
+        
+        .platform-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            margin-right: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .platform-info {
+            flex: 1;
+        }
+        
+        .platform-name {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.95rem;
+        }
+        
+        .platform-cost {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 15px;
+            }
+            
+            .user-profile {
+                margin-top: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .graph-section {
+                padding: 20px;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-brand">
+                <h3><i class="fas fa-receipt me-2"></i>Subscription Tracker</h3>
+                <p class="small mb-0">Analytics Dashboard</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="user-dashboard.php"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="subscriptions.php"><i class="fas fa-stream"></i> Subscriptions</a></li>
+                <li><a href="#" class="active"><i class="fas fa-chart-pie"></i> Analytics</a></li>
+                <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div>
+                    <h2>Analytics Dashboard</h2>
+                    <p class="text-muted">Comprehensive insights into your subscription expenses</p>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar">U</div>
+                    <div>
+                        <div class="fw-bold">user</div>
+                        <div class="text-muted small"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card primary">
+                    <div class="stat-label">Monthly Cost</div>
+                    <div class="stat-value">$149.95</div>
+                    <span class="stat-change change-down">
+                        <i class="fas fa-arrow-down"></i> 12% from last month
+                    </span>
+                </div>
+                
+                <div class="stat-card success">
+                    <div class="stat-label">Yearly Cost</div>
+                    <div class="stat-value">$1,799.40</div>
+                    <span class="stat-change change-up">
+                        <i class="fas fa-arrow-up"></i> $240 saved annually
+                    </span>
+                </div>
+                
+                <div class="stat-card warning">
+                    <div class="stat-label">Active Subscriptions</div>
+                    <div class="stat-value">8</div>
+                    <span class="stat-change change-up">
+                        <i class="fas fa-arrow-up"></i> +2 this quarter
+                    </span>
+                </div>
+                
+                <div class="stat-card danger">
+                    <div class="stat-label">Renewals This Month</div>
+                    <div class="stat-value">3</div>
+                    <span class="stat-change change-down">
+                        <i class="fas fa-arrow-down"></i> 1 less than last month
+                    </span>
+                </div>
+            </div>
+
+            <!-- Graph 1: Monthly Revenue Growth -->
+            <div class="graph-section">
+                <div class="section-header">
+                    <div>
+                        <h3 class="section-title">Monthly Cost Trends</h3>
+                        <p class="section-subtitle">Your subscription spending over time</p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Graph 2: Platform Distribution -->
+            <div class="graph-section">
+                <div class="section-header">
+                    <div>
+                        <h3 class="section-title">Cost by Platform</h3>
+                        <p class="section-subtitle">Where your subscription money goes each month</p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="platformChart"></canvas>
+                </div>
+                
+                <!-- Platform Details -->
+                <div class="platform-grid">
+                    <div class="platform-item">
+                        <div class="platform-icon" style="background: linear-gradient(135deg, #E50914 0%, #B81D24 100%);">
+                            <i class="fab fa-netflix"></i>
+                        </div>
+                        <div class="platform-info">
+                            <div class="platform-name">Netflix</div>
+                            <div class="platform-cost">$15.99/mo</div>
+                        </div>
+                    </div>
+                    
+                    <div class="platform-item">
+                        <div class="platform-icon" style="background: linear-gradient(135deg, #1DB954 0%, #1ED760 100%);">
+                            <i class="fab fa-spotify"></i>
+                        </div>
+                        <div class="platform-info">
+                            <div class="platform-name">Spotify</div>
+                            <div class="platform-cost">$9.99/mo</div>
+                        </div>
+                    </div>
+                    
+                    <div class="platform-item">
+                        <div class="platform-icon" style="background: linear-gradient(135deg, #FF0000 0%, #CC0000 100%);">
+                            <i class="fab fa-youtube"></i>
+                        </div>
+                        <div class="platform-info">
+                            <div class="platform-name">YouTube Premium</div>
+                            <div class="platform-cost">$11.99/mo</div>
+                        </div>
+                    </div>
+                    
+                    <div class="platform-item">
+                        <div class="platform-icon" style="background: linear-gradient(135deg, #0066CC 0%, #003366 100%);">
+                            <i class="fab fa-microsoft"></i>
+                        </div>
+                        <div class="platform-info">
+                            <div class="platform-name">Microsoft 365</div>
+                            <div class="platform-cost">$69.99/yr</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graph 3: Renewal Schedule -->
+            <div class="graph-section">
+                <div class="section-header">
+                    <div>
+                        <h3 class="section-title">Renewal Timeline</h3>
+                        <p class="section-subtitle">Upcoming subscription renewals for the next 90 days</p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="renewalChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Charts when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Chart 1: Monthly Revenue Growth
+            const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+            const monthlyChart = new Chart(monthlyCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Monthly Cost',
+                        data: [165, 172, 158, 149, 165, 172, 185, 179, 165, 149, 142, 135],
+                        borderColor: 'rgba(106, 17, 203, 1)',
+                        backgroundColor: 'rgba(106, 17, 203, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: 'rgba(106, 17, 203, 1)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 12
+                                },
+                                color: '#666'
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                            titleFont: {
+                                size: 13
+                            },
+                            bodyFont: {
+                                size: 13
+                            },
+                            callbacks: {
+                                label: function(context) {
+                                    return `$${context.parsed.y}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                color: '#666',
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                color: '#666',
+                                font: {
+                                    size: 11
+                                },
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Platform Distribution
+            const platformCtx = document.getElementById('platformChart').getContext('2d');
+            const platformChart = new Chart(platformCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Netflix', 'Spotify', 'YouTube', 'Adobe', 'Microsoft', 'Others'],
+                    datasets: [{
+                        data: [15.99, 9.99, 11.99, 52.99, 6.99, 52.00],
+                        backgroundColor: [
+                            'rgba(229, 9, 20, 0.8)',
+                            'rgba(29, 185, 84, 0.8)',
+                            'rgba(255, 0, 0, 0.8)',
+                            'rgba(255, 0, 102, 0.8)',
+                            'rgba(0, 102, 204, 0.8)',
+                            'rgba(142, 68, 173, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(229, 9, 20, 1)',
+                            'rgba(29, 185, 84, 1)',
+                            'rgba(255, 0, 0, 1)',
+                            'rgba(255, 0, 102, 1)',
+                            'rgba(0, 102, 204, 1)',
+                            'rgba(142, 68, 173, 1)'
+                        ],
+                        borderWidth: 2,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 11
+                                },
+                                color: '#666'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((context.parsed / total) * 100);
+                                    return `${context.label}: $${context.parsed} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 3: Renewal Timeline
+            const renewalCtx = document.getElementById('renewalChart').getContext('2d');
+            const renewalChart = new Chart(renewalCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Netflix', 'Spotify', 'YouTube', 'Adobe CC', 'Amazon Prime', 'Apple Music', 'Disney+', 'HBO Max'],
+                    datasets: [{
+                        label: 'Days Until Renewal',
+                        data: [5, 12, 18, 25, 32, 45, 60, 75],
+                        backgroundColor: function(context) {
+                            const value = context.raw;
+                            if (value <= 7) return 'rgba(255, 65, 108, 0.8)';
+                            if (value <= 30) return 'rgba(255, 140, 0, 0.8)';
+                            return 'rgba(0, 176, 155, 0.8)';
+                        },
+                        borderColor: function(context) {
+                            const value = context.raw;
+                            if (value <= 7) return 'rgba(255, 65, 108, 1)';
+                            if (value <= 30) return 'rgba(255, 140, 0, 1)';
+                            return 'rgba(0, 176, 155, 1)';
+                        },
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.parsed.y} days remaining`;
+                                },
+                                footer: function(context) {
+                                    const days = context[0].parsed.y;
+                                    if (days <= 7) return '⚠️ Renewal due soon!';
+                                    if (days <= 30) return '⏰ Renewal this month';
+                                    return '✅ Renewal scheduled';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#666',
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                color: '#666',
+                                font: {
+                                    size: 11
+                                },
+                                callback: function(value) {
+                                    return value + ' days';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Add hover effects to platform items
+            document.querySelectorAll('.platform-item').forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px)';
+                    this.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.1)';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
